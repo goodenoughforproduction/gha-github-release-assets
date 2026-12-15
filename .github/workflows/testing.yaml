@@ -1,0 +1,61 @@
+name: Testing
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testing
+  cancel-in-progress: false
+
+env:
+  VERSION: 999.999.999
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  upload-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git-cliff needs full history and tags
+
+      - uses: hustcer/setup-nu@v3
+        with:
+          version: "*"
+
+      - name: Remove leftover test release
+        shell: nu {0}
+        run: gh release delete $env.VERSION --cleanup-tag --yes | complete | ignore
+
+      - name: Create release
+        uses: goodenoughforproduction/gha-github-release@main
+        with:
+          version: ${{ env.VERSION }}
+          create-major-version: false
+
+      - name: Create foo.txt
+        run: touch foo.txt
+
+      - name: Upload assets using this action
+        uses: ./
+        with:
+          release-name: ${{ env.VERSION }}
+          assets: foo.txt
+
+      - name: Verify asset is on the release
+        shell: nu {0}
+        run: |
+          let names = (gh release view $env.VERSION --json assets | from json | get assets.name)
+          if "foo.txt" not-in $names {
+            error make { msg: $"foo.txt missing from release assets: ($names)" }
+          }
+
+      - name: Delete test release
+        if: always()
+        shell: nu {0}
+        run: gh release delete $env.VERSION --cleanup-tag --yes | complete | ignore
