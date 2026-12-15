@@ -40,7 +40,7 @@ jobs:
           create-major-version: false
 
       - name: Create foo.txt
-        run: touch foo.txt
+        run: echo "bar" > foo.txt
 
       - name: Upload assets using this action
         uses: ./
