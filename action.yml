@@ -1,0 +1,28 @@
+name: Upload assets to existing release
+description: Upload assets to an already existing GitHub release. Fails if the release does not exist.
+inputs:
+  override:
+    description: Replace assets that already exist on the release (gh --clobber).
+    required: false
+    default: "false"
+  assets:
+    description: Newline-separated list of file paths to upload.
+    required: true
+  release-name:
+    description: Tag or name of the existing release.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: hustcer/setup-nu@v3
+      with:
+        version: "*"
+    - name: Upload release assets
+      shell: nu {0}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_NAME: ${{ inputs.release-name }}
+        INPUT_OVERRIDE: ${{ inputs.override }}
+        INPUT_ASSETS: ${{ inputs.assets }}
+      run: nu ${{ github.action_path }}/scripts/upload.nu
