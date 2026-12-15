@@ -16,7 +16,7 @@ permissions:
 steps:
   - uses: actions/checkout@v4
 
-  - uses: goodenoughforproduction/gha-github-release-assets@main
+  - uses: goodenoughforproduction/gha-github-release-assets@v1
     with:
       release-name: v1.2.3
       override: false
@@ -54,6 +54,12 @@ steps:
 reopened) and manual dispatch. It creates release `999.999.999`, creates
 `foo.txt`, uploads it with this action, checks that it is attached to the
 release, and deletes the release and tag at the end.
+
+## Releasing
+
+Run the `Release` workflow (`.github/workflows/release.yaml`) manually and pass
+a version such as `v1.2.3`. It creates that release with notes from git-cliff
+and recreates the floating `v1` release so `@v1` points at the latest code.
 
 ## Layout
 
