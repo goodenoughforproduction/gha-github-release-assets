@@ -36,7 +36,7 @@ def main [] {
 #    let tag = ($matches | first | get tagName)
 
     let flags = if $override { ["--clobber"] } else { [] }
-    print $"Uploading ($assets | length) asset\(s\) to release '($release_name)' \(tag: ($tag)\) \(override: ($override)\)"
+    print $"Uploading ($assets | length) asset\(s\) to release '($release_name)' \(override: ($override)\)"
 
     let result = (^gh release upload $release_name ...$assets ...$flags | complete)
     if $result.exit_code != 0 {
